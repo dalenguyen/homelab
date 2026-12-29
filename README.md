@@ -2,6 +2,8 @@
 
 Interactive 3D lessons on how a homelab works. Static site, no build step.
 
+Live site: https://how-to-homelab.vercel.app/
+
     npm run dev    # http://localhost:5173
     npm test       # checks the network logic
 
