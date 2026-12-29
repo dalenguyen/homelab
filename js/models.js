@@ -136,6 +136,14 @@ const build = {
     g.add(lid)
     return { group: g, ports: [{ p: [-1.45, 0.12, -0.5], n: [-1, 0, 0] }, { p: [1.45, 0.12, -0.5], n: [1, 0, 0] }], screen }
   },
+  camera() {
+    const g = new THREE.Group()
+    g.add(box(1.5, 0.6, 1.2, 'white', 0, 0.08), box(1.3, 0.1, 1, 'dark'), port(-0.3, 0.38, 0.61), led(0.4, 0.38, 0.61), rod(0.12, 0.6, 'grey', 0, 0.68, 0))
+    const head = at(new THREE.Group().add(box(1, 0.8, 1.3, 'white')), 0, 1.25, 0.1)
+    for (const [r, d, color, z] of [[0.3, 0.16, 'black', 0.7], [0.15, 0.06, 'sea', 0.8]]) { const lens = rod(r, d, color, 0, 0.4 - d / 2, z); lens.rotation.x = Math.PI / 2; head.add(lens) }
+    g.add(head)
+    return { group: g, ports: [front(-0.3, 0.38, 0.61)] }
+  },
   nas() {
     const g = new THREE.Group()
     g.add(box(2.2, 2.3, 1.8, 'dark', 0, 0.1))
@@ -156,6 +164,62 @@ const build = {
       media.material.color.set(COLORS[on && s.media ? 'orange' : 'off'])
       photos.material.color.set(COLORS[on && s.photos ? 'blue' : 'off'])
     } }
+  },
+  containers() {
+    const g = new THREE.Group()
+    g.add(box(3, 0.6, 2, 'white', 0, 0.08), box(2.8, 0.1, 1.8, 'dark'), port(-1, 0.38, 1.01), led(1.2, 0.38, 1.01))
+    const app = box(1.4, 1.2, 1.2, 'orange', -0.65, 0.7, 0, 0.05), inside = box(1, 0.42, 0.1, 'off', 0, 0.14, 0.62, 0.03), volume = rod(0.55, 0.85, 'off', 0.8, 0.7, 0)
+    app.add(at(word(1.2, 0.3, 'PHOTO APP'), 0, 0.88, 0.62), inside)
+    inside.add(at(word(0.8, 0.26, 'PHOTOS', '#f7f7f2'), 0, 0.21, 0.07))
+    volume.add(at(word(0.66, 0.22, 'VOLUME', '#f7f7f2'), 0, 0, 0.57))
+    g.add(app, volume)
+    return { group: g, ports: [front(-1, 0.38, 1.01)], update(s) {
+      inside.material.color.set(COLORS[s.data === 'inside' ? 'blue' : 'off'])
+      volume.material.color.set(COLORS[s.data === 'volume' ? 'blue' : 'off'])
+    } }
+  },
+  vmhost() {
+    const g = new THREE.Group()
+    const kernel = (w, d, name, ...pos) => { const b = box(w, 0.36, d, 'blue', ...pos, 0.05); b.add(at(word(w * 0.85, 0.24, name, '#f7f7f2'), 0, 0.18, d / 2 + 0.01)); return b }
+    const host = kernel(3, 2, 'HOST KERNEL', 0, 0.7, 0)
+    g.add(box(3, 0.6, 2, 'white', 0, 0.08), box(2.8, 0.1, 1.8, 'dark'), port(-1, 0.38, 1.01), host)
+    const app = (x, name) => {
+      const own = kernel(1.3, 1.3, 'VM KERNEL', x, 1.08, 0), b = box(1.3, 0.75, 1.3, 'orange', x, 1.08, 0, 0.05)
+      b.add(at(word(1, 0.28, name, '#f7f7f2'), 0, 0.38, 0.66)); g.add(own, b)
+      return { own, b }
+    }
+    const media = app(-0.75, 'MEDIA'), photos = app(0.75, 'PHOTOS')
+    return { group: g, ports: [front(-1, 0.38, 1.01)], update(s) {
+      const vms = s.layout === 'vms', dead = s.crash === 'host' || s.crash === 'kernel' && !vms
+      host.material.color.set(COLORS[dead ? 'red' : 'blue'])
+      for (const a of [media, photos]) {
+        a.own.visible = vms; a.b.position.y = vms ? 1.46 : 1.08
+        a.own.material.color.set(COLORS[dead ? 'off' : a === media && s.crash === 'kernel' ? 'red' : 'blue'])
+        a.b.material.color.set(COLORS[dead || a === media && s.crash === 'kernel' ? 'off' : a === media && s.crash === 'app' ? 'red' : 'orange'])
+      }
+    } }
+  },
+  ups() {
+    const g = new THREE.Group()
+    g.add(box(1.9, 2, 1.9, 'dark', 0, 0.1), box(1.7, 0.1, 1.7, 'black'), at(word(1.2, 0.5, 'UPS', '#f7f7f2'), 0, 1.75, 0.96))
+    const lights = Object.entries({ upsServer: 'SERVER', upsSwitch: 'SWITCH', upsNet: 'ROUTER' }).map(([key, name], i) => {
+      const y = 1.25 - i * 0.38, l = led(-0.65, y, 0.96)
+      g.add(l, at(word(1, 0.28, name, '#f7f7f2'), 0.12, y, 0.96))
+      return [key, l]
+    })
+    return { group: g, ports: [], update: s => lights.forEach(([key, l]) => l.material.color.set(COLORS[s[key] ? 'green' : 'off'])) }
+  },
+  monitor() {
+    const g = new THREE.Group()
+    const screen = textPlane(1.3, 0.75, (x, W, H, on) => {
+      x.fillStyle = on ? '#14213a' : '#5b6577'; x.fillRect(0, 0, W, H)
+      if (!on) return
+      x.strokeStyle = '#25b36b'; x.lineWidth = 22; x.lineJoin = 'round'; x.beginPath()
+      for (const [a, b] of [[0.06, 0.5], [0.32, 0.5], [0.42, 0.2], [0.56, 0.8], [0.66, 0.5], [0.94, 0.5]]) x.lineTo(a * W, b * H)
+      x.stroke()
+    })
+    g.add(box(1.6, 1.6, 1, 'white', 0, 0.08), box(1.4, 0.1, 0.8, 'dark'), port(0, 0.38, 0.51), at(screen, 0, 1.12, 0.51))
+    return { group: g, ports: [front(0, 0.38, 0.51)], update: s => screen.redraw(s.monitorOn) }
   },
   dns() {
     const g = new THREE.Group()

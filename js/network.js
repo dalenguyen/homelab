@@ -9,8 +9,13 @@ const PARTS = {
   router: ['Router', 'Joins your home network to the internet. It gives each device a private address (DHCP) and shares one public address between all of them (NAT).'],
   switch: ['Switch', 'Adds more network ports. It learns which device is on which port, then sends each frame only where it must go.'],
   laptop: ['Laptop', 'The client: the machine that asks for things. Its screen shows the result of your last try.'],
+  camera: ['Camera', 'A cheap network camera. Devices like this often get few security updates, so do not trust one with the rest of your network.'],
   nas: ['NAS', 'Network attached storage: a small computer full of disks that shares files with the other devices.'],
   server: ['Server', 'A computer that stays on and answers requests. A used mini PC is enough for a first homelab.'],
+  containers: ['Container host', 'A server that runs apps in containers. The box is the photo app. The cylinder is a volume: storage outside the container. Blue shows where the photos are.'],
+  vmhost: ['Host', 'The real machine. It runs two apps, in containers or in virtual machines. Each blue layer is a kernel. Red shows what crashed.'],
+  ups: ['UPS', 'A battery that takes over when the power goes out. A green light means that this device is plugged into it.'],
+  monitor: ['Monitor box', 'A small computer that checks the other machines and sends alerts. Its screen is on only when the monitor runs here. Uptime Kuma is a common choice.'],
   dns: ['DNS box', 'A small computer that turns names into addresses. Pi-hole and AdGuard Home are common choices.'],
 }
 export const part = (type, at, d) => ({ type, label: PARTS[type][0], info: PARTS[type][1], at, d })
