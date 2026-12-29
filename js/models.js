@@ -151,6 +151,43 @@ const build = {
     g.add(port(0, 0.42, 0.91), at(word(0.6, 0.3, 'NAS', '#f7f7f2'), -0.68, 0.45, 0.91))
     return { group: g, ports: [front(0, 0.42, 0.91)] }
   },
+  mirrorNas() {
+    const g = new THREE.Group()
+    g.add(box(2.4, 2.5, 1.8, 'dark', 0, 0.1), port(-0.5, 0.42, 0.91), port(0.5, 0.42, 0.91))
+    const disks = [-0.55, 0.55].map((x, i) => {
+      const body = box(0.95, 1.2, 0.12, 'grey', x, 0.8, 0.92, 0.03), light = led(x, 2.12, 0.985), photo = plate(0.55, 0.4, 'blue', x, 1.25, 0.99)
+      g.add(body, light, photo, at(word(0.8, 0.24, `DISK ${i + 1}`), x, 1.75, 0.99))
+      return { body, light, photo }
+    })
+    const snap = box(1.9, 0.3, 1.2, 'sea', 0, 2.62, 0, 0.08)
+    snap.add(at(word(1.6, 0.24, 'SNAPSHOT'), 0, 0.15, 0.62)); g.add(snap)
+    return { group: g, ports: [front(-0.5, 0.42, 0.91), front(0.5, 0.42, 0.91)], update(s) {
+      const lost = s.event === 'lost' || s.event === 'fire'
+      snap.visible = !!s.snap && !lost
+      disks.forEach((d, i) => {
+        const failed = lost || s[i ? 'diskB' : 'diskA'] === false, empty = i === 1 && s.layout === 'single'
+        d.body.material.color.set(COLORS[failed ? 'red' : empty ? 'off' : 'grey'])
+        d.light.material.color.set(COLORS[failed ? 'red' : empty ? 'off' : 'green'])
+        d.photo.visible = !failed && !empty && s.event !== 'deleted'
+      })
+    } }
+  },
+  usbDisk() {
+    const g = new THREE.Group(), body = box(1.5, 0.5, 1.2, 'white', 0, 0.05), light = led(0.5, 0.32, 0.61)
+    const w = at(word(0.9, 0.42, 'USB'), 0, 0.56, 0); w.rotation.x = -Math.PI / 2
+    g.add(body, light, w, port(-0.2, 0.3, 0.61))
+    return { group: g, ports: [front(-0.2, 0.3, 0.61)], update(s) {
+      const lost = s.event === 'fire', used = s.usbCopy !== false
+      body.material.color.set(COLORS[lost ? 'red' : used ? 'white' : 'off'])
+      light.material.color.set(COLORS[lost ? 'red' : used ? 'green' : 'off'])
+    } }
+  },
+  offsite() {
+    const g = new THREE.Group(), light = led(0.6, 0.45, 0.76)
+    g.add(box(2.2, 1.7, 1.5, 'white', 0, 0.05), box(2.5, 0.22, 1.8, 'blue', 0, 1.75), port(-0.5, 0.45, 0.76), light, at(word(1.7, 0.36, 'OFF-SITE'), 0, 1.35, 0.76))
+    for (const x of [-0.6, 0, 0.6]) g.add(plate(0.36, 0.26, 'sea', x, 0.95, 0.76))
+    return { group: g, ports: [front(-0.5, 0.45, 0.76)], update: s => light.material.color.set(COLORS[{ backup: 'green', sync: 'yellow' }[s.away] || 'off']) }
+  },
   server() {
     const g = new THREE.Group()
     g.add(box(2.6, 0.95, 2, 'white', 0, 0.08), box(2.4, 0.1, 1.8, 'dark'), port(-0.7, 0.5, 1.01))
