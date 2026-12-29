@@ -15,3 +15,5 @@ Live site: https://how-to-homelab.vercel.app/
 - `js/main.js` - side panel, diagram, progress
 
 To help, read [CONTRIBUTING.md](CONTRIBUTING.md). The code has an [MIT license](LICENSE).
+
+If this project helps you, you can [buy me a coffee](https://www.buymeacoffee.com/dalef).
