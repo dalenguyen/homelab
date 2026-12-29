@@ -75,6 +75,27 @@ const build = {
     g.add(ball)
     return { group: g, ports: [front(0, 0.15, 0.85)], tick: t => { ball.rotation.y = t * 0.25 } }
   },
+  // The same globe with three ports, for lessons where more than one thing connects to it.
+  web: () => ({ ...build.internet(), ports: [-0.5, 0, 0.5].map(x => front(x, 0.15, x ? 0.69 : 0.85)) }),
+  stranger() {
+    const g = new THREE.Group()
+    g.add(box(1.5, 0.5, 1.3, 'black', 0, 0.08), box(0.3, 0.3, 0.3, 'dark', 0, 0.58), box(1.8, 1.3, 0.2, 'black', 0, 0.85, 0, 0.05))
+    g.add(plate(1.6, 1.1, 'red', 0, 1.5, 0.11), at(word(0.8, 0.8, '?', '#f7f7f2'), 0, 1.5, 0.12))
+    return { group: g, ports: [{ p: [-0.75, 0.33, 0], n: [-1, 0, 0] }] }
+  },
+  provider() {
+    const g = new THREE.Group()
+    g.add(box(1.8, 2.5, 1.2, 'grey', 0, 0.1), box(1.6, 0.12, 1, 'black'), port(-0.4, 0.45, 0.61), port(0.4, 0.45, 0.61), at(word(1.5, 0.32, 'PROVIDER'), 0, 2.25, 0.61))
+    for (const y of [1, 1.35, 1.7]) g.add(plate(1.4, 0.22, 'dark', 0, y, 0.61), led(-0.55, y, 0.62), led(-0.3, y, 0.62))
+    return { group: g, ports: [front(-0.4, 0.45, 0.61), front(0.4, 0.45, 0.61)] }
+  },
+  proxy() {
+    const g = new THREE.Group()
+    g.add(box(2, 0.7, 1.4, 'green', 0, 0.08), box(1.8, 0.1, 1.2, 'black'), port(-0.5, 0.42, 0.71), port(0.5, 0.42, 0.71))
+    const w = at(word(1.4, 0.42, 'PROXY', '#ffffff'), 0, 0.79, 0); w.rotation.x = -Math.PI / 2
+    const l = led(0, 0.42, 0.71); g.add(w, l)
+    return { group: g, ports: [front(-0.5, 0.42, 0.71), front(0.5, 0.42, 0.71)], update: s => l.material.color.set(COLORS[s.proxyOn ? 'yellow' : 'off']) }
+  },
   modem() {
     const g = new THREE.Group()
     g.add(box(1.7, 1.9, 0.9, 'white', 0, 0.12), box(1.9, 0.14, 1.1, 'dark'), port(-0.4, 0.45, 0.46), port(0.4, 0.45, 0.46), at(word(1, 0.3, 'FIBRE'), 0, 1.6, 0.46))

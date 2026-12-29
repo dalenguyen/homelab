@@ -2,6 +2,9 @@
 
 const PARTS = {
   internet: ['Internet', 'Every network outside your home. A website is a computer somewhere out there.'],
+  stranger: ['Stranger', 'Any computer on the internet that is not yours. Programs called bots try open ports all day, on every public address.'],
+  provider: ['Provider', 'Your internet provider\'s own router. With carrier-grade NAT (CGNAT) it shares one public address between many homes.'],
+  proxy: ['Proxy', 'A reverse proxy: a program that receives web requests and passes each one to the correct app. Caddy, Traefik and Nginx are common choices. Most people run it on the server. Here it has its own box, so that you can see it.'],
   modem: ['Fibre box', 'Your provider\'s box. It turns the signal from the street into Ethernet. Some homes have a cable modem, or one box that is also the router.'],
   router: ['Router', 'Joins your home network to the internet. It gives each device a private address (DHCP) and shares one public address between all of them (NAT).'],
   switch: ['Switch', 'Adds more network ports. It learns which device is on which port, then sends each frame only where it must go.'],
