@@ -7,6 +7,9 @@ const PARTS = {
   switch: ['Switch', 'Adds more network ports. It learns which device is on which port, then sends each frame only where it must go.'],
   laptop: ['Laptop', 'The client: the machine that asks for things. Its screen shows the result of your last try.'],
   nas: ['NAS', 'Network attached storage: a small computer full of disks that shares files with the other devices.'],
+  mirrorNas: ['NAS', 'A small computer that shares files, here with two disks. A blue picture on a disk means that your photo is on it. A red disk has failed.'],
+  usbDisk: ['USB disk', 'An external disk for a second copy. It is cheap and easy to restore from. It helps only when it is not lost together with the original.'],
+  offsite: ['Off-site copy', 'Storage in another building: a cloud service, or a small NAS at the home of a friend. Its light is green for a backup, yellow for a sync.'],
   server: ['Server', 'A computer that stays on and answers requests. A used mini PC is enough for a first homelab.'],
   dns: ['DNS box', 'A small computer that turns names into addresses. Pi-hole and AdGuard Home are common choices.'],
 }
