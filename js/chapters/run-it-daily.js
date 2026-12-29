@@ -26,6 +26,7 @@ export default { title: 'Run it every day', lessons: [
     action: s => ({ restart: 'Restart, then open the app', update: 'Update to version 2, then open', rollback: 'Update, go back to version 1, open' })[s.task],
     status: s => ['Photos are', s.data === 'volume' ? 'in a volume, outside the container' : 'inside the container only'],
     goals: ['Lose the photos in an update', 'Update and keep the photos', 'Undo an update and still have the photos'],
+    hints: [{ task: 'update' }, { task: 'update', data: 'volume' }, { task: 'rollback', data: 'volume', backup: true }],
     run(s) {
       const { hops } = walk(this, s, 'laptop', 'host')
       const legs = [there(hops), reply(hops)]
@@ -68,6 +69,7 @@ export default { title: 'Run it every day', lessons: [
     action: s => `Open the ${s.open === 'media' ? 'media' : 'photo'} app`,
     status: s => ['Kernels', s.layout === 'vms' ? '3: one for the host, one for each VM' : '1: the host kernel, shared by both containers'],
     goals: ['Crash the kernel under the media app in a VM, and still open photos', 'Crash that kernel with containers, and lose photos too', 'Crash the host under the two VMs, and get no answer'],
+    hints: [{ crash: 'kernel' }, { crash: 'kernel', layout: 'containers' }, { crash: 'host' }],
     run(s) {
       const { hops } = walk(this, s, 'laptop', 'host')
       const vms = s.layout === 'vms', name = s.open === 'media' ? 'media' : 'photo'
@@ -117,6 +119,7 @@ export default { title: 'Run it every day', lessons: [
     action: s => `Open ${s.target === 'server' ? 'the server' : 'a website'} after ${s.after} minutes`,
     status: s => ['Battery', load(s) ? `${BATTERY} Wh ÷ ${load(s)} W = about ${Math.round(minutes(s))} minutes` : 'Nothing is plugged into it'],
     goals: ['Open the server while the power is out', 'Keep the server on, but lose the path to it', 'Shut the server down cleanly before the battery is empty'],
+    hints: [{ upsServer: true, upsSwitch: true }, { upsServer: true }, { upsServer: true, upsSwitch: true, shutdown: true, after: 60 }],
     run(s) {
       const early = s.upsServer && s.shutdown, stop = minutes(s) - 5
       // After a clean shutdown the server uses no power, so the last 5 minutes of energy last longer for the rest.
@@ -168,6 +171,7 @@ export default { title: 'Run it every day', lessons: [
     action: () => 'Check for an alert',
     status: s => ['Monitor', s.monitorOn ? 'Running on its own box' : s.serverOn ? 'Running on the server' : 'Dead, together with the server'],
     goals: ['Turn the server off, and get no alert', 'Move the monitor, and get its alert for the dead server', 'Get an alert when the home internet line is down'],
+    hints: [{ serverOn: false }, { serverOn: false, monitorOn: true }, { street: false, heartbeat: true }],
     run(s) {
       const from = s.monitorOn ? 'monitor' : 'server', alive = s.monitorOn || s.serverOn
       const down = s.serverOn ? [['media', 'media app'], ['photos', 'photo app']].filter(([k]) => !s[k]).map(([, n]) => n) : ['server']

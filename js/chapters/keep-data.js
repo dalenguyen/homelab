@@ -20,6 +20,7 @@ export default { title: 'Keep your data', lessons: [
     action: () => 'Open the photo',
     status: s => ['Storage', s.layout === 'single' ? (s.diskA ? 'Working, with no spare disk' : 'Failed') : ['Failed', 'Degraded: it works, but has no spare disk', 'Healthy: two disks with the same data'][s.diskA + s.diskB]],
     goals: ['Lose the photo when the only disk fails', 'Open the photo from a mirror with one failed disk', 'Break the mirror: make both disks fail'],
+    hints: [{ diskA: false }, { layout: 'mirror', diskA: false }, { layout: 'mirror', diskA: false, diskB: false }],
     run(s) {
       const { hops } = walk(this, s, 'laptop', 'nas')
       const mirror = s.layout === 'mirror', working = s.diskA + s.diskB
@@ -59,6 +60,7 @@ export default { title: 'Keep your data', lessons: [
     action: s => s.from === 'live' ? 'Open the photo' : 'Open the photo from the snapshot',
     status: s => ['On the NAS', s.event === 'lost' ? 'Nothing: the NAS is gone' : `${s.event === 'deleted' ? 'No photo' : 'Photo on both disks'}, ${s.snap ? 'one snapshot' : 'no snapshot'}`],
     goals: ['Delete the photo, and see that the mirror does not help', 'Get the deleted photo back from a snapshot', 'Take a snapshot, then lose it together with the NAS'],
+    hints: [{ event: 'deleted' }, { snap: true, event: 'deleted', from: 'snapshot' }, { snap: true, event: 'lost' }],
     run(s) {
       const { hops, blocked } = walk(this, { ...s, nasOn: s.event !== 'lost' }, 'laptop', 'nas')
       if (blocked) return { ok: false, legs: [there(hops)], goals: s.snap ? [2] : [], screen: 'No answer',
@@ -107,6 +109,7 @@ export default { title: 'Keep your data', lessons: [
     action: () => 'Get the photo back',
     status: s => ['Your copies', ['NAS', ...(s.usbCopy ? ['USB disk'] : []), ...(s.away === 'none' ? [] : [`off-site ${s.away}`])].join(' + ') + (s.usbCopy && s.away === 'backup' ? '. This is 3-2-1.' : '')],
     goals: ['Lose a deleted photo because your only other copy is a sync', 'Get the photo back after the NAS is destroyed', 'Complete 3-2-1, then get the photo back after a house fire'],
+    hints: [{}, { event: 'lost' }, { usbCopy: true, away: 'backup', event: 'fire' }],
     run(s) {
       const what = { deleted: 'The photo is deleted from the NAS.', lost: 'The NAS and both its disks are destroyed.', fire: `The fire destroyed the NAS${s.usbCopy ? ' and the USB disk' : ''}.` }[s.event]
       const usb = walk(this, s, 'laptop', 'usb').hops, away = walk(this, s, 'laptop', 'away').hops
@@ -152,6 +155,7 @@ export default { title: 'Keep your data', lessons: [
     action: s => s.check === 'report' ? 'Read the last report' : 'Restore a photo',
     status: s => ['Schedule says', s.every === 'day' ? 'The last run was due 12 hours ago' : 'The last run was due 4 days ago'],
     goals: ['Restore a photo from a job that works', 'Find out by a restore that the job stopped', 'Find out by a restore that the job misses your photos'],
+    hints: [{ check: 'restore' }, { check: 'restore', job: 'stopped' }, { check: 'restore', job: 'folder' }],
     run(s) {
       if (s.check === 'report') {
         const { hops } = walk(this, s, 'laptop', 'nas')

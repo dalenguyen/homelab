@@ -22,6 +22,7 @@ export default { title: 'Your first network', lessons: [
     action: () => 'Open a website',
     status: s => ['Laptop address', s.lan && s.routerOn ? '192.168.1.50, from the router' : 'None from a router'],
     goals: ['Load a website', 'Unplug the fibre box from the router, but keep the laptop\'s address', 'Turn the router off and try again'],
+    hints: [{ lan: true, wan: true }, { lan: true }, { lan: true, wan: true, routerOn: false }],
     run(s) {
       const { hops, blocked } = walk(this, s, 'laptop', 'internet')
       if (!blocked) return { ok: true, legs: [there(hops), reply(hops)], goals: [0], screen: 'Page loaded',
@@ -66,6 +67,7 @@ export default { title: 'Your first network', lessons: [
     action: s => s.target === 'nas' ? 'Copy a 10 GB file' : 'Open a website',
     status: s => ['Laptop to NAS', `${Math.min(s.lapSpeed, s.nasSpeed)} Gb/s, set by the slower port`],
     goals: ['Copy a file to the NAS', 'Copy it with the router unplugged', 'Make the copy faster than 1 Gb/s'],
+    hints: [{}, { uplink: false }, { lapSpeed: 2.5, nasSpeed: 2.5 }],
     run(s) {
       const { hops, blocked } = walk(this, s, 'laptop', s.target)
       if (blocked) return { ok: false, legs: [there(hops)], goals: [], screen: 'Can\'t connect', msg: {
@@ -109,6 +111,7 @@ export default { title: 'Your first network', lessons: [
     action: s => `Open 192.168.1.20:${s.port === 'media' ? 8096 : 2283}`,
     status: s => ['Server', !s.serverOn ? 'Off' : `On, ${s.media + s.photos} of 2 apps running`],
     goals: ['Open a running app', 'Get "connection refused"', 'Get no answer at all'],
+    hints: [{ media: true }, {}, { serverOn: false }],
     run(s) {
       const { hops, blocked } = walk(this, s, 'laptop', 'server')
       const name = s.port === 'media' ? 'media' : 'photo'
@@ -150,6 +153,7 @@ export default { title: 'Your first network', lessons: [
     action: s => s.by === 'name' ? 'Open media.home.arpa' : 'Open 192.168.1.20',
     status: s => ['Name points to', s.record ? `192.168.1.${s.record}${s.record === s.ip ? '' : `, but the server is at .1.${s.ip}`}` : 'Nothing yet'],
     goals: ['Open the server by name', 'Turn DNS off, then get in by address', 'Move the server to .1.37 and repair the name'],
+    hints: [{ record: '20' }, { dnsOn: false, by: 'address' }, { ip: '37', record: '37' }],
     run(s) {
       const legs = []
       let target = '20'

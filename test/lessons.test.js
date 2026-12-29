@@ -40,6 +40,16 @@ test('dns: name, address and stale record', () => {
 test('lesson ids are unique, because progress is saved by id', () => {
   assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length)
 })
+test('every goal has a hint that completes it', () => {
+  for (const l of lessons) {
+    assert.equal(l.hints.length, l.goals.length, l.id)
+    const keys = l.controls.flatMap(g => g.slice(1)).map(c => c.toggle || c.choice)
+    l.hints.forEach((h, i) => {
+      for (const k of Object.keys(h)) assert.ok(keys.includes(k), `${l.id} has no control for ${k}`)
+      assert.ok(l.run({ ...l.state, ...h }).goals.includes(i), `${l.id} hint ${i + 1}`)
+    })
+  }
+})
 test('every failure has a message', () => {
   for (const l of lessons) {
     let states = [{}]

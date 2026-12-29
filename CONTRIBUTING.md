@@ -25,6 +25,7 @@ Each chapter has a file in `js/chapters/`, and `js/lessons.js` sets the chapter 
 | `state`, `controls` | What the learner can change |
 | `action`, `status` | The main button text and the status line |
 | `goals` | Three things to try |
+| `hints` | One for each goal, in the same order: the settings that complete it from the start state. The page turns them into steps |
 | `run(state)` | Returns the result, the packet path, the message and the finished goals |
 | `math` | The calculator on the Numbers tab |
 

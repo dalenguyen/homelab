@@ -33,6 +33,7 @@ export default { title: 'Reach home from away', lessons: [
     action: s => s.who === 'you' ? 'Open the media app from away' : 'Try the port as a stranger',
     status: s => ['Open to the internet', !s.forward ? 'Nothing' : `Port 8096, ${s.login ? 'with a login' : 'with no login'}`],
     goals: ['Open the media app from away', 'See a stranger open your app', 'Keep the port open, but stop the stranger with a login'],
+    hints: [{ forward: true }, { forward: true, who: 'stranger' }, { forward: true, who: 'stranger', login: true }],
     run(s) {
       const you = s.who === 'you', { hops } = walk(this, s, you ? 'laptop' : 'stranger', 'server')
       if (!s.forward) return { ok: !you, legs: [there(upTo(hops, 'router'))], goals: [], screen: you ? 'Timed out' : 'Stranger blocked',
@@ -76,6 +77,7 @@ export default { title: 'Reach home from away', lessons: [
     action: () => 'Open the media app from away',
     status: s => ['Internet address of your router', s.address === 'shared' ? '100.72.10.5, not public' : '203.0.113.7, public'],
     goals: ['See a port forward fail behind CGNAT', 'Get in despite CGNAT, with the port forward off', 'Get your own public address, and use the port forward'],
+    hints: [{ forward: true }, { by: 'tailscale', tailscale: true }, { address: 'own', forward: true }],
     run(s) {
       const { hops } = walk(this, s, 'laptop', 'server'), shared = s.address === 'shared'
       if (s.by === 'tailscale') {
@@ -124,6 +126,7 @@ export default { title: 'Reach home from away', lessons: [
     action: s => s.who === 'you' ? 'Open the media app through the VPN' : 'Try to get in without a key',
     status: s => ['Open to the internet', !s.udp ? 'Nothing' : s.address === 'shared' ? 'Nothing, CGNAT stops it first' : 'UDP port 51820, not the apps'],
     goals: ['Get in with your own WireGuard', 'Let a stranger reach WireGuard, and see what comes back', 'Get in behind CGNAT, with no open port'],
+    hints: [{ udp: true }, { who: 'stranger', udp: true }, { vpn: 'tailscale', address: 'shared' }],
     run(s) {
       const you = s.who === 'you', shared = s.address === 'shared', wg = s.vpn === 'wireguard'
       const { hops } = walk(this, s, you ? 'laptop' : 'stranger', 'server')
@@ -170,6 +173,7 @@ export default { title: 'Reach home from away', lessons: [
     action: s => `Open https://${s.name}.example.com`,
     status: () => ['Names the proxy knows', 'media and photos'],
     goals: ['Open an app by its name', 'Get error 502 from the proxy', 'Get error 404 from the proxy'],
+    hints: [{ proxyOn: true }, { proxyOn: true, name: 'photos' }, { proxyOn: true, name: 'games' }],
     run(s) {
       const { hops, blocked } = walk(this, s, 'laptop', 'proxy'), app = s.name === 'media' ? 'media' : 'photo'
       if (blocked) return { ok: false, legs: [there(hops)], goals: [], screen: 'Timed out',
