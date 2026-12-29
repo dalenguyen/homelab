@@ -115,6 +115,14 @@ const build = {
     g.add(lid)
     return { group: g, ports: [{ p: [-1.45, 0.12, -0.5], n: [-1, 0, 0] }, { p: [1.45, 0.12, -0.5], n: [1, 0, 0] }], screen }
   },
+  camera() {
+    const g = new THREE.Group()
+    g.add(box(1.5, 0.6, 1.2, 'white', 0, 0.08), box(1.3, 0.1, 1, 'dark'), port(-0.3, 0.38, 0.61), led(0.4, 0.38, 0.61), rod(0.12, 0.6, 'grey', 0, 0.68, 0))
+    const head = at(new THREE.Group().add(box(1, 0.8, 1.3, 'white')), 0, 1.25, 0.1)
+    for (const [r, d, color, z] of [[0.3, 0.16, 'black', 0.7], [0.15, 0.06, 'sea', 0.8]]) { const lens = rod(r, d, color, 0, 0.4 - d / 2, z); lens.rotation.x = Math.PI / 2; head.add(lens) }
+    g.add(head)
+    return { group: g, ports: [front(-0.3, 0.38, 0.61)] }
+  },
   nas() {
     const g = new THREE.Group()
     g.add(box(2.2, 2.3, 1.8, 'dark', 0, 0.1))
