@@ -11,3 +11,5 @@ Live site: https://how-to-homelab.vercel.app/
 - `js/models.js` - 3D devices
 - `js/scene.js` - camera, cables, labels, packets
 - `js/main.js` - side panel, diagram, progress
+
+To help, read [CONTRIBUTING.md](CONTRIBUTING.md). The code has an [MIT license](LICENSE).
