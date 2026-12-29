@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Homelab, hands on</title>
+<meta name="claude:search" content="Interactive 3D lessons that teach how a homelab works. Plug in cables, switch devices on and off, and send requests between a laptop, router, switch, NAS, server and DNS box. Four lessons with a live network diagram, goals and calculators. Outlined toy-like devices on a blue workbench mat. A networking course or home server tutorial.">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff6a2b'/%3E%3Cpath d='M8 8h16v12h-4v4h-8v-4H8z' fill='%2314213a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1>Homelab, hands on</h1>
+  <div><div id="progress"></div><div class="track"><div id="meter"></div></div></div>
+</header>
+<main id="stage">
+  <div id="loading">Loading the 3D workbench...</div>
+  <div id="views" role="toolbar" aria-label="Camera">
+    <button data-view="left" aria-label="Turn left" title="Turn left"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.5 10a8 8 0 1 1-.4 4"/></svg></button>
+    <button data-view="right" aria-label="Turn right" title="Turn right"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5M19.5 10a8 8 0 1 0 .4 4"/></svg></button>
+    <button data-view="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button data-view="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button data-view="top" aria-label="View from above" title="View from above"><svg viewBox="0 0 24 24"><path d="M12 3v10M8 9l4 4 4-4M4 17h16v4H4z"/></svg></button>
+    <button data-view="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</main>
+<aside><div id="tabs" role="tablist" aria-label="Lesson"></div><div id="panel" role="tabpanel"></div></aside>
+<nav id="lessons" aria-label="Lessons"></nav>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
