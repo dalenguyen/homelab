@@ -27,6 +27,7 @@ export default { title: 'Split the network', lessons: [
     action: s => `Connect from the ${s.from}`,
     status: () => ['One network', 'Every device has a 192.168.1.x address'],
     goals: ['Reach the NAS from the camera with the router rule on', 'Reach it from the camera with the router unplugged', 'Stop the camera at the NAS'],
+    hints: [{ rule: true }, { uplink: false }, { nasRule: true }],
     run(s) {
       const { hops } = walk(this, s, s.from, 'nas'), cam = s.from === 'camera'
       if (cam && s.nasRule) return { ok: false, legs: [there(hops)], goals: [2], screen: 'Camera blocked',
@@ -72,6 +73,7 @@ export default { title: 'Split the network', lessons: [
     action: s => `Connect from the ${s.from}`,
     status: s => [`${s.from === 'camera' ? 'Camera' : 'Laptop'} and NAS`, s[s.from] === s.nas ? `both in VLAN ${s.nas}` : `in VLAN ${s[s.from]} and VLAN ${s.nas}`],
     goals: ['Connect two devices in different VLANs', 'Unplug the router and lose the path between VLANs', 'With the router unplugged, connect two devices in the same VLAN'],
+    hints: [{ camera: 30 }, { camera: 30, uplink: false }, { uplink: false }],
     run(s) {
       if (s[s.from] === s.nas) {
         const { hops } = walk(this, s, s.from, 'nas')
@@ -118,6 +120,7 @@ export default { title: 'Split the network', lessons: [
     action: s => `Send from the ${s.from}`,
     status: s => ['Trunk carries', !s.uplink ? 'nothing, it is unplugged' : [s.v10 && 'VLAN 10', s.v30 && 'VLAN 30'].filter(Boolean).join(' and ') || 'no VLANs'],
     goals: ['Send from the camera while its VLAN is not on the trunk', 'Get the camera online', 'Reach the NAS from the laptop with VLAN 10 off the trunk'],
+    hints: [{ from: 'camera' }, { from: 'camera', v30: true }, { to: 'nas', v10: false }],
     run(s) {
       const own = s.from === 'laptop' ? 10 : 30
       if (own === 10 && s.to === 'nas') {
@@ -170,6 +173,7 @@ export default { title: 'Split the network', lessons: [
     action: s => `Connect ${s.flow.replace('-', ' to ').replace('nas', 'NAS')}`,
     status: s => ['Rules', { none: 'none, so this router allows all', allow: '1. Allow all. 2. Block VLAN 30 to VLAN 10', block: '1. Block VLAN 30 to VLAN 10. 2. Allow all' }[s.rules]],
     goals: ['Block the camera from the NAS', 'Open the camera from the laptop with the block rule first', 'Put the rules in the wrong order, so that the camera gets to the NAS'],
+    hints: [{ rules: 'block' }, { rules: 'block', flow: 'laptop-camera' }, { rules: 'allow' }],
     run(s) {
       const [from, to] = s.flow.split('-'), block = s.rules === 'block'
       const up = walk(this, s, from, 'router').hops, hops = [...up, ...walk(this, s, 'router', to).hops]
