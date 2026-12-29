@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { lessons, copyRate, duration } from '../js/lessons.js'
+import { lessons } from '../js/lessons.js'
+import { copyRate, duration } from '../js/network.js'
 
 const run = (id, change = {}) => { const l = lessons.find(l => l.id === id); return l.run({ ...l.state, ...change }) }
 const visited = r => new Set(r.legs.flatMap(l => l.hops.flatMap(h => [h.from, h.to])))
@@ -35,6 +36,9 @@ test('dns: name, address and stale record', () => {
   assert.deepEqual(run('dns', { dnsOn: false, by: 'address' }).goals, [1])
   assert.equal(run('dns', { record: '20', ip: '37' }).screen, 'Timed out')
   assert.deepEqual(run('dns', { record: '37', ip: '37' }).goals, [0, 2])
+})
+test('lesson ids are unique, because progress is saved by id', () => {
+  assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length)
 })
 test('every failure has a message', () => {
   for (const l of lessons) {

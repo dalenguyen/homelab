@@ -1,4 +1,4 @@
-import { lessons } from './lessons.js'
+import { chapters, lessons } from './lessons.js'
 import { createScene } from './scene.js'
 
 const $ = id => document.getElementById(id)
@@ -7,7 +7,7 @@ let done = {}
 try { done = JSON.parse(localStorage.getItem(KEY)) || {} } catch {}
 const finished = l => l.goals.every((_, i) => done[l.id]?.includes(i))
 
-let lesson, state, tab = 'network', picked, trip = 0, result
+let chapter, lesson, state, tab = 'network', picked, trip = 0, result
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 
 const scene = createScene($('stage'), {
@@ -142,22 +142,24 @@ async function send() {
 }
 
 function bar() {
-  $('lessons').innerHTML = lessons.map((l, i) => `<button data-i="${i}" class="${finished(l) ? 'done' : ''}" ${l === lesson ? 'aria-current="step"' : ''}><b>${i + 1}</b><span>${l.title}<i>${finished(l) ? 'Complete' : `${done[l.id]?.length || 0} of ${l.goals.length} done`}</i></span></button>`).join('')
-  const n = lessons.filter(finished).length
-  $('progress').textContent = `${n} of ${lessons.length} lessons complete`
-  $('meter').style.width = n / lessons.length * 100 + '%'
+  $('chapter').innerHTML = chapters.map((c, i) => `<option value="${i}" ${c === chapter ? 'selected' : ''} ${c.lessons.length ? '' : 'disabled'}>${i + 1}. ${c.title}${!c.lessons.length ? ' - coming soon' : c.lessons.every(finished) ? ' - complete' : ''}</option>`).join('')
+  $('lessons').innerHTML = chapter.lessons.map((l, i) => `<button data-i="${i}" class="${finished(l) ? 'done' : ''}" ${l === lesson ? 'aria-current="step"' : ''}><b>${i + 1}</b><span>${l.title}<i>${finished(l) ? 'Complete' : `${done[l.id]?.length || 0} of ${l.goals.length} done`}</i></span></button>`).join('')
+  const n = chapter.lessons.filter(finished).length
+  $('progress').textContent = `${n} of ${chapter.lessons.length} lessons complete`
+  $('meter').style.width = n / chapter.lessons.length * 100 + '%'
 }
-$('lessons').onclick = e => { const b = e.target.closest('[data-i]'); if (b) open(+b.dataset.i) }
+$('lessons').onclick = e => { const b = e.target.closest('[data-i]'); if (b) open(chapter.lessons[+b.dataset.i]) }
+$('chapter').onchange = e => { const all = chapters[e.target.value].lessons; open(all.find(l => !finished(l)) || all[0]) }
 
-function open(i) {
-  lesson = lessons[i]; state = { ...lesson.state }; picked = null
+function open(l) {
+  lesson = l; chapter = chapters.find(c => c.lessons.includes(l)); state = { ...lesson.state }; picked = null
   scene.load(lesson, state)
   clear(); bar(); showTab('network')
   $('panel').scrollTop = 0
-  $('lessons').children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  $('lessons').children[chapter.lessons.indexOf(l)].scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 $('views').onclick = e => { const b = e.target.closest('[data-view]'); if (b) scene.view(b.dataset.view) }
 
 await Promise.race([document.fonts.load('700 40px Barlow'), new Promise(r => setTimeout(r, 1500))]).catch(() => {})
-open(Math.max(lessons.findIndex(l => !finished(l)), 0))
+open(lessons.find(l => !finished(l)) || lessons[0])
 $('loading').remove()

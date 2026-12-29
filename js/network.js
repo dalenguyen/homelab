@@ -1,0 +1,49 @@
+// Shared parts and pure network logic for all chapters. No DOM and no 3D here.
+
+const PARTS = {
+  internet: ['Internet', 'Every network outside your home. A website is a computer somewhere out there.'],
+  modem: ['Fibre box', 'Your provider\'s box. It turns the signal from the street into Ethernet. Some homes have a cable modem, or one box that is also the router.'],
+  router: ['Router', 'Joins your home network to the internet. It gives each device a private address (DHCP) and shares one public address between all of them (NAT).'],
+  switch: ['Switch', 'Adds more network ports. It learns which device is on which port, then sends each frame only where it must go.'],
+  laptop: ['Laptop', 'The client: the machine that asks for things. Its screen shows the result of your last try.'],
+  nas: ['NAS', 'Network attached storage: a small computer full of disks that shares files with the other devices.'],
+  server: ['Server', 'A computer that stays on and answers requests. A used mini PC is enough for a first homelab.'],
+  dns: ['DNS box', 'A small computer that turns names into addresses. Pi-hole and AdGuard Home are common choices.'],
+}
+export const part = (type, at, d) => ({ type, label: PARTS[type][0], info: PARTS[type][1], at, d })
+
+// Follow the cables from one part to another. Stop at the first thing that is off or unplugged.
+export function walk(lesson, s, from, to) {
+  const queue = [[from, []]], seen = new Set([from])
+  let route = []
+  while (queue.length) {
+    const [at, hops] = queue.shift()
+    if (at === to) { route = hops; break }
+    for (const [id, c] of Object.entries(lesson.cables)) {
+      const next = c.a === at ? c.b : c.b === at ? c.a : null
+      if (!next || seen.has(next)) continue
+      seen.add(next)
+      queue.push([next, [...hops, { cable: id, from: at, to: next }]])
+    }
+  }
+  const hops = []
+  for (const h of route) {
+    if (s[h.cable] === false) return { hops, blocked: h.cable }
+    hops.push(h)
+    if (s[h.to + 'On'] === false) return { hops, blocked: h.to }
+  }
+  return { hops, blocked: null }
+}
+export const back = hops => hops.map(h => ({ cable: h.cable, from: h.to, to: h.from })).reverse()
+export const there = (hops, kind = 'ask') => ({ hops, kind })
+export const reply = hops => ({ hops: back(hops), kind: 'reply' })
+
+export const duration = sec => {
+  if (sec < 1) return 'under 1 second'
+  if (sec < 90) return `${Math.round(sec)} seconds`
+  if (sec < 5400) return `${Math.round(sec / 60)} minutes`
+  if (sec < 172800) return `${(sec / 3600).toFixed(1)} hours`
+  return `${(sec / 86400).toFixed(1)} days`
+}
+// About 94% of the link rate is left for file data after network headers.
+export const copyRate = (gbit, diskMBs = Infinity) => Math.min(gbit * 1000 / 8 * 0.94, diskMBs)
