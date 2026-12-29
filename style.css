@@ -9,6 +9,7 @@ h1,h2,h3,p,dl,ul{margin:0}
 h1{font-size:34px;line-height:1.05;white-space:nowrap}h2{font-size:26px;line-height:1.1}h3{font-size:17px;margin-bottom:8px}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;padding-bottom:12px}
 #github{margin-left:auto;white-space:nowrap;color:inherit;font-weight:600;min-height:44px;display:flex;align-items:center;text-underline-offset:4px}
+#coffee{color:var(--soft);width:44px;height:44px;margin-left:-20px;display:grid;place-items:center}#coffee:hover{color:var(--ink)}
 #chapter{width:250px;font:inherit;font-weight:600;color:inherit;background:var(--panel);border:2px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;max-width:100%}
 #progress{font-weight:600}.track{height:8px;width:210px;max-width:100%;border-radius:4px;background:var(--panel);overflow:hidden}#meter{height:100%;width:0;background:var(--go)}
 #stage{position:relative;overflow:hidden}
@@ -18,7 +19,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 .tag.on{background:var(--go);color:#14213a}
 #views{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;z-index:2;background:var(--panel);border:2px solid var(--line);border-radius:10px}
 #views button{border:0;width:44px;display:grid;place-items:center;background:none}
-#views svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#views svg,#coffee svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #loading{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:20px}
 aside{grid-area:1/2/3/3;display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--line);border-radius:14px;overflow:hidden}
 #tabs{display:flex;border-bottom:2px solid var(--line)}
