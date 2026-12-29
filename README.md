@@ -7,7 +7,9 @@ Live site: https://how-to-homelab.vercel.app/
     npm run dev    # http://localhost:5173
     npm test       # checks the network logic
 
-- `js/lessons.js` - lesson text, layout and network logic. Add a lesson here.
+- `js/chapters/` - one file per chapter: lesson text, layout and logic. Add a lesson here.
+- `js/lessons.js` - the order of the chapters
+- `js/network.js` - shared parts and network logic
 - `js/models.js` - 3D devices
 - `js/scene.js` - camera, cables, labels, packets
 - `js/main.js` - side panel, diagram, progress

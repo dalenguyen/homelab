@@ -15,11 +15,11 @@ You need Node 20 or later, and Python 3 for the local server. There is nothing t
 
 ## Add or change a lesson
 
-Lessons are in `js/lessons.js`. Copy an existing one and change these fields:
+Each chapter has a file in `js/chapters/`, and `js/lessons.js` sets the chapter order. Copy an existing one and change these fields:
 
 | Field | What it holds |
 |---|---|
-| `id`, `title`, `overview`, `intro` | A unique id, and the text in the side panel |
+| `id`, `title`, `overview`, `intro` | An id that is unique in the whole course, and the text in the side panel |
 | `parts` | Devices: type, 3D position `[x, z]`, diagram position `[x, y]` |
 | `cables` | Which parts connect, which ports they use, and the colour |
 | `state`, `controls` | What the learner can change |
@@ -33,11 +33,11 @@ Two naming rules make the network logic work:
 - A cable that can be unplugged has a state key with the same name as the cable.
 - A device that can be turned off has a state key with its name plus `On`, such as `routerOn`.
 
-A new type of device also needs a name and description in `PARTS` (`js/lessons.js`) and a 3D model in `js/models.js`.
+A new type of device also needs a name and description in `PARTS` (`js/network.js`) and a 3D model in `js/models.js`.
 
 ## Before you open a pull request
 
-1. Run `npm test`. Add a test in `test/lessons.test.js` if you change the network logic.
+1. Run `npm test`. Add a test in `test/` if you change the network logic.
 2. Complete the lesson in a browser, and look for console errors.
 3. Check it in light theme, dark theme and at phone width.
 
