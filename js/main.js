@@ -142,7 +142,7 @@ async function send() {
 }
 
 function bar() {
-  $('lessons').innerHTML = lessons.map((l, i) => `<button data-i="${i}" ${l === lesson ? 'aria-current="step"' : ''}><b>${i + 1}</b><span>${l.title}<i>${finished(l) ? 'Complete' : `${done[l.id]?.length || 0} of ${l.goals.length} done`}</i></span></button>`).join('')
+  $('lessons').innerHTML = lessons.map((l, i) => `<button data-i="${i}" class="${finished(l) ? 'done' : ''}" ${l === lesson ? 'aria-current="step"' : ''}><b>${i + 1}</b><span>${l.title}<i>${finished(l) ? 'Complete' : `${done[l.id]?.length || 0} of ${l.goals.length} done`}</i></span></button>`).join('')
   const n = lessons.filter(finished).length
   $('progress').textContent = `${n} of ${lessons.length} lessons complete`
   $('meter').style.width = n / lessons.length * 100 + '%'

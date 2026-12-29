@@ -69,7 +69,7 @@ export const lessons = [
     ],
     action: () => 'Open a website',
     status: s => ['Laptop address', s.lan && s.routerOn ? '192.168.1.50, from the router' : 'None from a router'],
-    goals: ['Load a website', 'Cut the internet, but keep the laptop\'s address', 'Turn the router off and try again'],
+    goals: ['Load a website', 'Unplug the fibre box from the router, but keep the laptop\'s address', 'Turn the router off and try again'],
     run(s) {
       const { hops, blocked } = walk(this, s, 'laptop', 'internet')
       if (!blocked) return { ok: true, legs: [there(hops), reply(hops)], goals: [0], screen: 'Page loaded',
