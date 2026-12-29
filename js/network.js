@@ -6,6 +6,7 @@ const PARTS = {
   router: ['Router', 'Joins your home network to the internet. It gives each device a private address (DHCP) and shares one public address between all of them (NAT).'],
   switch: ['Switch', 'Adds more network ports. It learns which device is on which port, then sends each frame only where it must go.'],
   laptop: ['Laptop', 'The client: the machine that asks for things. Its screen shows the result of your last try.'],
+  camera: ['Camera', 'A cheap network camera. Devices like this often get few security updates, so do not trust one with the rest of your network.'],
   nas: ['NAS', 'Network attached storage: a small computer full of disks that shares files with the other devices.'],
   server: ['Server', 'A computer that stays on and answers requests. A used mini PC is enough for a first homelab.'],
   containers: ['Container host', 'A server that runs apps in containers. The box is the photo app. The cylinder is a volume: storage outside the container. Blue shows where the photos are.'],
