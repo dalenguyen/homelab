@@ -37,6 +37,18 @@ test('dns: name, address and stale record', () => {
   assert.equal(run('dns', { record: '20', ip: '37' }).screen, 'Timed out')
   assert.deepEqual(run('dns', { record: '37', ip: '37' }).goals, [0, 2])
 })
+test('adblock: needs the box, a list and sometimes an exception', () => {
+  const box = (change = {}) => run('adblock', { resolver: 'box', ...change })
+  assert.deepEqual(run('adblock', { list: 'ads' }).goals, [])
+  assert.equal(visited(run('adblock', { list: 'ads' })).has('dns'), false)
+  assert.equal(run('adblock', { dnsOn: false }).ok, true)
+  assert.deepEqual(box().goals, [])
+  assert.deepEqual(box({ list: 'ads' }).goals, [0])
+  assert.equal(box({ list: 'strict' }).screen, 'Video missing')
+  assert.deepEqual(box({ list: 'strict', allow: true }).goals, [0, 1])
+  assert.deepEqual(box({ list: 'ads', dnsOn: false }).goals, [2])
+  assert.equal(visited(box({ dnsOn: false })).has('internet'), false)
+})
 test('lesson ids are unique, because progress is saved by id', () => {
   assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length)
 })
