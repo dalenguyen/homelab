@@ -182,4 +182,53 @@ export default { title: 'Your first network', lessons: [
       formula: 'lookups in a day = 1,440 minutes ÷ TTL', note: 'This is for one name on one device. Before you move a server, lower the TTL.',
     },
   },
+  {
+    id: 'adblock', title: 'Block ads with DNS',
+    overview: 'Most ads come from their own names, such as ads.example. A DNS box like Pi-hole has a list of these names. It refuses them and forwards all other names to a DNS server on the internet. It protects each device that asks it, so the router must give out its address. It cannot block an ad that shares a name with the page, or an app that uses its own DNS.',
+    intro: 'news.example shows ads from ads.example and a video from video.example. The DNS box is ready, but no device uses it yet.',
+    parts: {
+      internet: part('internet', [-5.4, -2], [55, 60]), router: part('router', [-0.6, -2], [180, 60]),
+      dns: part('dns', [3.8, -2], [305, 60]), laptop: part('laptop', [-3.2, 4.4], [180, 155]),
+    },
+    cables: {
+      street: { a: 'internet', b: 'router', pa: 0, pb: 0, color: 'fibre' },
+      lap: { a: 'router', b: 'laptop', pa: 1, pb: 1, color: 'blue' },
+      dnsCable: { a: 'router', b: 'dns', pa: 3, pb: 0, color: 'yellow' },
+    },
+    state: { resolver: 'internet', list: 'none', allow: false, dnsOn: true },
+    controls: [
+      ['DNS server that the router gives out', { choice: 'resolver', options: [['internet', 'Internet DNS'], ['box', 'DNS box']] }],
+      ['Blocklist on the DNS box', { choice: 'list', options: [['none', 'None'], ['ads', 'Ads'], ['strict', 'Strict']] }],
+      ['Exception on the DNS box', { toggle: 'allow', label: 'Always allow video.example', on: 'On', off: 'Off' }],
+      ['DNS box power', { choice: 'dnsOn', options: [[false, 'Off'], [true, 'On']] }],
+    ],
+    action: () => 'Open news.example',
+    status: s => ['Laptop asks', s.resolver === 'box' ? 'The DNS box, 192.168.1.2' : 'A DNS server on the internet'],
+    goals: ['Load the page without ads', 'Use the strict list, and keep the video', 'Turn the DNS box off while devices depend on it'],
+    hints: [{ resolver: 'box', list: 'ads' }, { resolver: 'box', list: 'strict', allow: true }, { resolver: 'box', dnsOn: false }],
+    run(s) {
+      const { hops } = walk(this, s, 'laptop', 'internet')
+      const page = [there(hops), reply(hops)]
+      if (s.resolver === 'internet') return { ok: true, legs: [there(hops, 'dns'), { hops: back(hops), kind: 'dns' }, ...page], goals: [], screen: 'Page with ads',
+        msg: `The page loaded with its ads. ${s.list === 'none' ? 'The laptop asked a DNS server on the internet, and that server blocks nothing.' : 'The blocklist did nothing, because the laptop never asked the DNS box. Change the DNS server that the router gives out.'}` }
+      const q = walk(this, s, 'laptop', 'dns')
+      if (q.blocked) return { ok: false, legs: [there(q.hops, 'dns')], goals: [2], screen: 'DNS failed',
+        msg: 'The internet line works, but no name gets an answer, so it looks broken on every device that uses the box. Use a second DNS box as a spare. A public DNS server as a spare lets ads through, because devices can use it at any time.' }
+      const up = walk(this, s, 'dns', 'internet').hops
+      const legs = [there(q.hops, 'dns'), there(up, 'dns'), { hops: back(up), kind: 'dns' }, { hops: back(q.hops), kind: s.list === 'none' ? 'dns' : 'refuse' }, ...page]
+      if (s.list === 'none') return { ok: true, legs, goals: [], screen: 'Page with ads',
+        msg: 'The page loaded with its ads. The laptop asked the DNS box, but the box has no blocklist, so it forwarded every name.' }
+      if (s.list === 'strict' && !s.allow) return { ok: false, legs, goals: [0], screen: 'Video missing',
+        msg: 'The ads are gone, but so is the video. The strict list also blocks video.example. Find the blocked name in the log of the DNS box, then allow it.' }
+      return { ok: true, legs, goals: s.list === 'strict' ? [0, 1] : [0], screen: 'No ads',
+        msg: `The DNS box refused ads.example and forwarded the other names. The laptop never contacted the ad server.${s.list === 'strict' ? ' Your exception kept the video.' : ''}` }
+    },
+    math: {
+      title: 'How much data do ads use?',
+      text: 'A blocked ad is never downloaded, so each page is smaller. The amount changes a lot between sites. Use the network tab of your browser to measure one that you visit often.',
+      inputs: [['devices', 'Devices', 1, 30, 1, 5, ''], ['pages', 'Pages per device in a day', 10, 500, 10, 100, ''], ['ads', 'Ad data on each page', 0.1, 10, 0.1, 1, 'MB']],
+      calc: v => [['Pages in a month', (v.devices * v.pages * 30).toLocaleString('en')], ['Data not downloaded', `${(v.devices * v.pages * 30 * v.ads / 1000).toFixed(1)} GB a month`]],
+      formula: 'data = devices × pages × 30 days × ad data ÷ 1,000', note: 'This assumes that the DNS box blocks all the ads. In practice it blocks only some of them.',
+    },
+  },
 ] }
